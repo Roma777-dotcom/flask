@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-list-check text-primary me-2"></i>Все задачи
+            </h1>
+            <a href="{{ url_for('create_task') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Новая задача
+            </a>
+        </div>
+
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0">{{ tasks|length }}</h4>
+                                <small>Всего задач</small>
+                            </div>
+                            <i class="fas fa-tasks fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0">{{ tasks|selectattr('status', 'equalto', 'completed')|list|length }}
+                                </h4>
+                                <small>Выполнено</small>
+                            </div>
+                            <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0">{{ tasks|selectattr('status', 'equalto', 'in_progress')|list|length }}
+                                </h4>
+                                <small>В работе</small>
+                            </div>
+                            <i class="fas fa-spinner fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-secondary text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0">{{ tasks|selectattr('status', 'equalto', 'pending')|list|length }}</h4>
+                                <small>Ожидает</small>
+                            </div>
+                            <i class="fas fa-clock fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0">Список задач</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if tasks %}
+                <div class="list-group list-group-flush">
+                    {% for task in tasks %}
+                    <div class="list-group-item">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge {% if task.priority == 'high' %}bg-danger
+                                                          {% elif task.priority == 'medium' %}bg-warning
+                                                          {% else %}bg-info{% endif %} me-3">
+                                        {% if task.priority == 'high' %}Высокий
+                                        {% elif task.priority == 'medium' %}Средний
+                                        {% else %}Низкий{% endif %}
+                                    </span>
+                                    <div>
+                                        <h6
+                                            class="mb-1 {% if task.status == 'completed' %}text-decoration-line-through text-muted{% endif %}">
+                                            {{ task.title }}
+                                        </h6>
+                                        <p class="mb-1 text-muted small">{{ task.description }}</p>
+                                        <small class="text-muted">
+                                            Создано: {{ task.created_at }}
+                                            {% if task.due_date %} | Срок: {{ task.due_date }}{% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <span class="badge {% if task.status == 'completed' %}bg-success
+                                                     {% elif task.status == 'in_progress' %}bg-warning
+                                                     {% else %}bg-secondary{% endif %}">
+                                    {% if task.status == 'completed' %}Выполнено
+                                    {% elif task.status == 'in_progress' %}В работе
+                                    {% else %}Ожидает{% endif %}
+                                </span>
+                            </div>
+                            <div class="col-md-2 text-end">
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Задачи отсутствуют</h5>
+                    <p class="text-muted">Создайте свою первую задачу</p>
+                    <a href="{{ url_for('create_task') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Создать задачу
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
